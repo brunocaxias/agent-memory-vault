@@ -158,3 +158,5 @@ memory-vault evaluate --output /tmp/memory-evaluation-new
 ```
 
 These commands create fresh, disposable synthetic artifacts and never call a model. Retrieval results are a baseline, not proof of coding-task gains. Token estimates are character-based. See the [deferred live protocol](docs/08-live-evaluation-protocol.md).
+
+Prompt recall now requires an actual lexical/entity/relation match, abstains on empty/unmatched queries, retains relevance order through file selection, and budgets the complete emitted prompt payload including headings and source citations. The [unchanged-corpus comparison](benchmarks/relevance-fixed-2026-12-01/comparison.json) records the corrected results beside the original baseline.

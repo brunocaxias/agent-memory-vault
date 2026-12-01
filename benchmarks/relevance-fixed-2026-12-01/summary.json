@@ -1,0 +1,83 @@
+{
+  "working_diff_sha256": "8fe7b47f9cbdbf4c238e0150f00ae1a6710ba565652518233edf1419bdfd6557",
+  "corpus_sha256": "44014a2a3d5ada0e1f5fc55b9f94bab1187cafaa522793ce7e37ef5b070be5d1",
+  "corpus_version": 1,
+  "records": 40,
+  "queries": 24,
+  "repetitions": 20,
+  "reference_date": "2026-12-01",
+  "python": "3.14.7",
+  "platform": "Linux-7.2.11-200.nobara.fc44.x86_64-x86_64-with-glibc2.43",
+  "revision": "8aeb54fc39267f7e73e17efc381c0b4fd2553b13",
+  "context_latency_ms_median": 30.37885199955781,
+  "context_latency_ms_p95": 30.804825000814162,
+  "isolation_violations": [],
+  "empty_expected_runs": 80,
+  "false_positive_empty_runs": 0,
+  "configuration": {
+    "vault_root": "/tmp/memory-vault-relevance-fixed-final-20261201/vault",
+    "state_root": "/tmp/memory-vault-relevance-fixed-final-20261201/state",
+    "allowed_project_roots": [],
+    "allowed_non_project_roots": [],
+    "denied_roots": [],
+    "global_token_budget": 400,
+    "project_token_budget": 800,
+    "handoff_token_budget": 400,
+    "prompt_token_budget": 450,
+    "max_context_files": 4,
+    "max_prompt_context_files": 3,
+    "handoff_ttl_days": 7,
+    "classifier_model": "deepseek-v4-flash",
+    "classifier_base_url": "https://api.deepseek.com",
+    "classifier_api_key_env": "DEEPSEEK_API_KEY",
+    "classifier_max_tokens": 1200,
+    "monthly_budget_usd": 5.0,
+    "input_cost_per_million": 0.14,
+    "output_cost_per_million": 0.28,
+    "worker_poll_seconds": 30,
+    "max_attempts": 3,
+    "backup_command": []
+  },
+  "limitations": [
+    "Synthetic relevance labels; no live model task effectiveness",
+    "Token counts are character-based estimates",
+    "Ranking and context timings each include their own full rebuild",
+    "Prompt payload measured; SessionStart/handoff are separate demo lanes",
+    "Baseline records current ranking and selection without tuning"
+  ],
+  "by_split": {
+    "development": {
+      "1": {
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "3": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0
+      },
+      "5": {
+        "precision": 0.4,
+        "recall": 1.0
+      }
+    },
+    "held-out": {
+      "1": {
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "3": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0
+      },
+      "5": {
+        "precision": 0.4,
+        "recall": 1.0
+      }
+    }
+  },
+  "implementation_source_sha256": {
+    "src/agent_memory_vault/retrieval.py": "853ae392de67ac9372cfe9eb5fe2a6bfdf6ccfd47b0bea93003fd9b2faee7b42",
+    "src/agent_memory_vault/selector.py": "a27d0911bfb30364a4582fdd7cbe3f7c9469ae7b195f79fadcb4242a96d39951",
+    "src/agent_memory_vault/evaluation.py": "7271dc674c188bd3b7b2be04cf86d1507e549c03bd3172e06dab3d2489fc57c3"
+  }
+}

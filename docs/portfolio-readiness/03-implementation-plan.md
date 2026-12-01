@@ -23,7 +23,7 @@ Status: approved for implementation on 2026-12-01. Parent product docs remain au
 ### M3 — Publication readiness
 
 - [x] TASK-011 Review application history/assets/licenses/dependency notices and only synthetic demo artifacts; resolve root license ownership with the owner. Prepare version/changelog/install guidance, limitations and measured evidence. Existing repository is public; do not imply that archiving or a visibility change removes sensitive history. Depends on TASK-009; live protocol results only if separately approved/run.
-- [ ] TASK-012 Review release candidate with the owner, update portfolio/Obsidian progress, then publish only when authorized. Acceptance: clean-environment install/demo and verified CI, reviewed limitations/rights, versioned evidence; live integrations explicitly marked pending where untested. Depends on TASK-011.
+- [x] TASK-012 Review release candidate with the owner and update portfolio/Obsidian progress. Publication remains a separate explicit authorization gate. Acceptance: clean-environment install/demo and verified CI, reviewed limitations/rights, versioned evidence; live integrations explicitly marked pending where untested. Depends on TASK-011.
 
 ## Validation and risks
 
@@ -50,7 +50,7 @@ For each implementation task, run focused meaningful tests then required full py
 | TASK-009 | Pending | Complete; local/GitHub evidence |
 | TASK-010 | Pending | Complete; local/GitHub evidence |
 | TASK-011 | Pending | Complete; local/GitHub evidence |
-| TASK-012 | Pending | Pending |
+| TASK-012 | Pending | Candidate reviewed; publication gated |
 
 ## 2026-12-01 implementation checkpoint
 
@@ -77,3 +77,11 @@ TASK-005/006 completed: draft PR #3 is open and both push/PR GitHub validation r
 ## Owner-authorized merge gate — 2026-12-01
 
 Owner authorized independent toolkit review, correction/validation and merge without another approval prompt. Three initial reviews plus one final premium review completed; all findings corrected. Final local validation: 60 tests, Ruff, diff checks, wheel smoke and actual POSIX ACL preservation/recovery. Exact-head remote CI remains mandatory before merge. Release/live upgrade remain deferred. Review audit: `docs/10-pr-review.md`.
+
+## Retrieval fixes and offline readiness — 2026-12-01
+
+The owner requested completion of the remaining fixes after PR #3 merged. Query relevance is now required; prompt selection retains ranking and budgets the full emitted payload. Five new regression tests plus the strengthened evaluator assertion pass in the 65-test suite. The identical 40-record/24-query/20-repeat comparison shows zero no-match false positives (previously 80), zero scope/lifecycle violations, selection matching rank, and no measured prompt-budget violations. The historical baseline remains byte-for-byte unchanged.
+
+Offline implementation tasks are complete. Remaining gates are release publication and live installation/integration checks, not unfinished code in this readiness scope; neither occurs implicitly. Plane tracking remains unavailable.
+
+Accented/decomposed Portuguese query tokens now use NFC-normalized Unicode words rather than ASCII fragments; regression tests distinguish whole-word relevance from accidental fragment matches. No new runtime dependency or model is introduced.

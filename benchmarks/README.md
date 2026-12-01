@@ -17,3 +17,11 @@ Committed artifacts contain the manifest/labels, all raw runs, summary/environme
 ## Next evaluation-backed improvement
 
 A separate follow-up should require relevance evidence before admitting project records and preserve intended ranking through final selection. Re-run unchanged held-out labels and all scope/lifecycle tests. Do not silently replace this baseline with improved numbers.
+
+## Correctness follow-up — relevance-fixed-2026-12-01
+
+The original baseline above remains unchanged. `relevance-fixed-2026-12-01/` contains a second 480-run evaluation on the identical corpus hash, labels, reference date and repeat count. Empty/no-match false positives fell from 80/80 to 0/80. Scope/lifecycle violations remain zero. Relevant final selected-context precision is 1.0 on this synthetic set; ranked recall@3 remains 1.0. Selection follows the relevance-ranked prefix rather than sorting again by priority. All measured emitted prompt payloads fit the configured 450 estimated-token budget.
+
+These are targeted correctness fixes, not general semantic-retrieval or coding-productivity claims. No labels or baseline files were replaced. Reproduce with the documented evaluate command at this code revision; compare corpus hashes before comparing results. Original baseline prose describing failures is historical; the latest implementation fixes them.
+
+Unicode query regression coverage additionally checks accented and decomposed Portuguese against unaccented record text without matching unrelated ASCII fragments. Source hashes in the corrected summary identify the exact retrieval, selector and evaluator code measured.

@@ -68,9 +68,12 @@ def test_project_scope_isolated(settings: Settings, tmp_path: Path) -> None:
         settings, project_slug="alpha", prompt="Which database should this project use?"
     )
     assert "Use SQLite here." in prompt_pack.text
-    assert "Use SQLite here." not in build_prompt_context_pack(
-        settings, project_slug="beta", prompt="Which database should this project use?"
-    ).text
+    assert (
+        "Use SQLite here."
+        not in build_prompt_context_pack(
+            settings, project_slug="beta", prompt="Which database should this project use?"
+        ).text
+    )
 
 
 def test_near_duplicate_memory_is_rejected(settings: Settings, tmp_path: Path) -> None:
@@ -203,3 +206,91 @@ def test_supersession_closes_previous_effective_window(settings: Settings, tmp_p
     )
     updated = load_record(vault.find_by_id(old.id))
     assert updated.effective_to == date.today()
+
+
+def test_no_match_and_empty_prompts_abstain_even_for_project_memory(settings, tmp_path):
+    vault = Vault(settings.vault_root)
+    vault.write_batch(
+        [candidate("SQLite backups are encrypted.", scope="project:alpha")], job(tmp_path, "alpha")
+    )
+    for prompt in ["", "   ", "!!!", "unfindable-zxyz"]:
+        pack = build_prompt_context_pack(settings, project_slug="alpha", prompt=prompt)
+        assert pack.text == ""
+        assert pack.files == ()
+
+
+def test_prompt_selection_keeps_relevance_order_before_priority_and_file_limit(settings, tmp_path):
+    import yaml
+
+    from agent_memory_vault.retrieval import rank_records
+    from agent_memory_vault.vault import split_frontmatter
+
+    vault = Vault(settings.vault_root)
+    strong, _ = vault.write_batch(
+        [candidate("SQLite indexing uses indexed recovery.", entities=["SQLite"])], job(tmp_path)
+    )
+    weak, _ = vault.write_batch(
+        [candidate("SQLite backups require encrypted retention.")], job(tmp_path)
+    )
+    first, second = strong[0], weak[0]
+    for path, priority in [(first, "low"), (second, "high")]:
+        metadata, body = split_frontmatter(path.read_text())
+        metadata["priority"] = priority
+        path.write_text("---\n" + yaml.safe_dump(metadata) + "---\n" + body)
+    ranked = rank_records(
+        settings.vault_root, settings.state_root, project_slug=None, query="SQLite"
+    )
+    assert ranked[0].path == first
+    settings.max_prompt_context_files = 1
+    pack = build_prompt_context_pack(settings, project_slug=None, prompt="SQLite")
+    assert pack.files == (first,)
+    settings.max_prompt_context_files = 3
+    pack = build_prompt_context_pack(settings, project_slug=None, prompt="SQLite")
+    assert pack.files == tuple(record.path for record in ranked)
+
+
+def test_label_and_relation_relevance_remain_eligible(settings, tmp_path):
+    vault = Vault(settings.vault_root)
+    vault.write_batch(
+        [
+            candidate(
+                "Use a bounded local selector.",
+                entities=["Obsidian"],
+                relations=[MemoryRelation(type="uses", target="provenance")],
+            )
+        ],
+        job(tmp_path),
+    )
+    for prompt in ["Obsidian", "provenance"]:
+        assert build_prompt_context_pack(settings, project_slug=None, prompt=prompt).files
+
+
+def test_prompt_budget_includes_headings_and_source_manifest(settings, tmp_path):
+    from agent_memory_vault.selector import estimate_tokens
+
+    vault = Vault(settings.vault_root)
+    vault.write_batch([candidate("SQLite uses a local index.")], job(tmp_path))
+    complete = build_prompt_context_pack(settings, project_slug=None, prompt="SQLite")
+    assert complete.files
+    full_size = estimate_tokens(complete.text)
+    settings.prompt_token_budget = full_size - 1
+    assert build_prompt_context_pack(settings, project_slug=None, prompt="SQLite").text == ""
+    settings.prompt_token_budget = full_size
+    exact = build_prompt_context_pack(settings, project_slug=None, prompt="SQLite")
+    assert exact.text == complete.text
+    assert estimate_tokens(exact.text) <= settings.prompt_token_budget
+
+
+def test_accented_query_matches_full_words_not_ascii_fragments(settings, tmp_path):
+    vault = Vault(settings.vault_root)
+    correct, _ = vault.write_batch(
+        [candidate("A memoria persistente usa contexto local.", scope="project:alpha")],
+        job(tmp_path, "alpha"),
+    )
+    vault.write_batch(
+        [candidate("Ria labels identify unrelated fragments.", scope="project:alpha")],
+        job(tmp_path, "alpha"),
+    )
+    for prompt in ["memória", "MEMO\u0301RIA"]:
+        pack = build_prompt_context_pack(settings, project_slug="alpha", prompt=prompt)
+        assert pack.files == (correct[0],)

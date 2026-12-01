@@ -1,0 +1,13 @@
+{
+  "corpus_sha256": "44014a2a3d5ada0e1f5fc55b9f94bab1187cafaa522793ce7e37ef5b070be5d1",
+  "runs_per_implementation": 480,
+  "old_false_positive_empty_runs": 80,
+  "new_false_positive_empty_runs": 0,
+  "old_selected_precision_relevant": 0.03333333333333333,
+  "new_selected_precision_relevant": 1.0,
+  "new_selection_order_matches_ranked_prefix": true,
+  "new_prompt_budget_violations": 0,
+  "new_scope_lifecycle_violations": 0,
+  "limitations": "Synthetic corpus only, character-based token estimates, no live inference/task-effectiveness claims",
+  "new_unicode_tokenization": "NFC-normalized Unicode words, preserving accented terms"
+}
