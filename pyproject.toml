@@ -1,8 +1,9 @@
 [project]
 name = "agent-memory-vault"
-version = "0.1.0"
+version = "0.2.0"
 description = "Codex-first persistent memory backed by an Obsidian-compatible Markdown vault"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
   "httpx>=0.28,<1",

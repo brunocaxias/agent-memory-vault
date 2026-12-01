@@ -1,0 +1,44 @@
+{
+  "commits_reviewed": 3,
+  "findings": [
+    {
+      "path": "src/agent_memory_vault/classifier.py",
+      "blob": "96e8e5be6d1a058c5bd4cb7fe0353d39169eb723",
+      "synthetic_test_fixture": false
+    },
+    {
+      "path": "tests/test_hooks_worker.py",
+      "blob": "08d7efed49fd817e8a3dfa8234c1607055b8ab80",
+      "synthetic_test_fixture": true
+    },
+    {
+      "path": "tests/test_transcript_redaction_queue.py",
+      "blob": "89cfb166edc8847c494583621851d3cdf4d3711e",
+      "synthetic_test_fixture": true
+    },
+    {
+      "path": "src/agent_memory_vault/classifier.py",
+      "blob": "d1912def9ae2189f1325d8771c1cd05f8915dd80",
+      "synthetic_test_fixture": false
+    },
+    {
+      "path": "tests/test_hooks_worker.py",
+      "blob": "0cf5d3549c5c48a5f56a0e836f21da48d529aa3f",
+      "synthetic_test_fixture": true
+    }
+  ],
+  "scope": "Reachable Git text blobs; no secret values reproduced",
+  "non_test_findings": [
+    {
+      "path": "src/agent_memory_vault/classifier.py",
+      "blob": "96e8e5be6d1a058c5bd4cb7fe0353d39169eb723",
+      "synthetic_test_fixture": false
+    },
+    {
+      "path": "src/agent_memory_vault/classifier.py",
+      "blob": "d1912def9ae2189f1325d8771c1cd05f8915dd80",
+      "synthetic_test_fixture": false
+    }
+  ],
+  "review": "All non-test matches are generic-secret false positives on api_key = os.environ.get(...); test matches are explicit synthetic redaction fixtures. No credential literal was identified by this bounded scan."
+}

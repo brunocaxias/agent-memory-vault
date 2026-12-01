@@ -68,3 +68,46 @@ def test_denied_root_wins(settings: Settings, codex_home_dir: Path) -> None:
     context = resolve_capture_context(path, settings)
     assert context.eligible is False
     assert "denied" in context.reason
+
+
+def test_portable_defaults_require_capture_opt_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.delenv("AGENT_MEMORY_VAULT_CONFIG", raising=False)
+    loaded = load_settings()
+    assert loaded.vault_root == tmp_path / "data/agent-memory-vault/vault"
+    assert loaded.allowed_project_roots == []
+    assert loaded.allowed_non_project_roots == []
+    project = tmp_path / "project"
+    (project / ".git").mkdir(parents=True)
+    assert not resolve_capture_context(project, loaded).eligible
+
+
+def test_explicit_missing_configuration_is_not_silently_replaced(tmp_path, monkeypatch):
+    import pytest
+
+    missing = tmp_path / "missing.toml"
+    with pytest.raises(FileNotFoundError):
+        load_settings(missing)
+    monkeypatch.setenv("AGENT_MEMORY_VAULT_CONFIG", str(missing))
+    with pytest.raises(FileNotFoundError):
+        load_settings()
+
+
+def test_explicit_config_precedes_environment_and_preserves_legacy_paths(tmp_path, monkeypatch):
+    config = tmp_path / "config.toml"
+    vault = tmp_path / "legacy-vault"
+    config.write_text(f'vault_root = "{vault}"\nallowed_project_roots = ["{tmp_path}"]\n')
+    monkeypatch.setenv("AGENT_MEMORY_VAULT_CONFIG", str(tmp_path / "missing.toml"))
+    loaded = load_settings(config)
+    assert loaded.vault_root == vault
+    assert loaded.allowed_project_roots == [tmp_path]
+
+
+def test_nonproject_allowlist_cannot_bypass_project_optout(settings, codex_home_dir):
+    project = settings.allowed_project_roots[0] / "opted-out"
+    (project / ".git").mkdir(parents=True)
+    (project / ".codex").mkdir()
+    (project / ".codex/agent-memory.toml").write_text("enabled = false\n")
+    settings.allowed_non_project_roots = [project]
+    assert not resolve_capture_context(project, settings).eligible

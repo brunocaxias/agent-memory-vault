@@ -1,0 +1,82 @@
+{
+  "typing_extensions": {
+    "version": "4.16.0",
+    "declared_license": "PSF-2.0"
+  },
+  "iniconfig": {
+    "version": "2.3.0",
+    "declared_license": "MIT"
+  },
+  "annotated-types": {
+    "version": "0.8.0",
+    "declared_license": "MIT"
+  },
+  "typing-inspection": {
+    "version": "0.4.2",
+    "declared_license": "MIT"
+  },
+  "certifi": {
+    "version": "2026.7.22",
+    "declared_license": "MPL-2.0"
+  },
+  "pytest-cov": {
+    "version": "6.3.0",
+    "declared_license": "MIT"
+  },
+  "idna": {
+    "version": "3.18",
+    "declared_license": "BSD-3-Clause"
+  },
+  "pydantic_core": {
+    "version": "2.46.4",
+    "declared_license": "MIT"
+  },
+  "pluggy": {
+    "version": "1.6.0",
+    "declared_license": "MIT"
+  },
+  "h11": {
+    "version": "0.16.0",
+    "declared_license": "MIT"
+  },
+  "PyYAML": {
+    "version": "6.0.3",
+    "declared_license": "MIT"
+  },
+  "httpx": {
+    "version": "0.28.1",
+    "declared_license": "BSD-3-Clause"
+  },
+  "packaging": {
+    "version": "26.2",
+    "declared_license": "Apache-2.0 OR BSD-2-Clause"
+  },
+  "httpcore": {
+    "version": "1.0.9",
+    "declared_license": "BSD-3-Clause"
+  },
+  "ruff": {
+    "version": "0.16.0",
+    "declared_license": "MIT"
+  },
+  "anyio": {
+    "version": "4.14.2",
+    "declared_license": "MIT"
+  },
+  "coverage": {
+    "version": "7.15.2",
+    "declared_license": "Apache-2.0"
+  },
+  "pytest": {
+    "version": "8.4.2",
+    "declared_license": "MIT"
+  },
+  "pydantic": {
+    "version": "2.13.4",
+    "declared_license": "MIT"
+  },
+  "Pygments": {
+    "version": "2.20.0",
+    "declared_license": "BSD-2-Clause"
+  }
+}

@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "reference_date": "2026-12-01",
+  "records": [
+    {
+      "id": "topic-00-global",
+      "scope": "global",
+      "content": "Synthetic global sqlite policy number 0.",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-00-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha sqlite policy number 0.",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-00-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta sqlite policy number 0.",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-01-global",
+      "scope": "global",
+      "content": "Synthetic global docker policy number 1.",
+      "entities": [
+        "docker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-01-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha docker policy number 1.",
+      "entities": [
+        "docker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-01-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta docker policy number 1.",
+      "entities": [
+        "docker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-02-global",
+      "scope": "global",
+      "content": "Synthetic global pytest policy number 2.",
+      "entities": [
+        "pytest"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-02-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha pytest policy number 2.",
+      "entities": [
+        "pytest"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-02-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta pytest policy number 2.",
+      "entities": [
+        "pytest"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-03-global",
+      "scope": "global",
+      "content": "Synthetic global git policy number 3.",
+      "entities": [
+        "git"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-03-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha git policy number 3.",
+      "entities": [
+        "git"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-03-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta git policy number 3.",
+      "entities": [
+        "git"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-04-global",
+      "scope": "global",
+      "content": "Synthetic global linux policy number 4.",
+      "entities": [
+        "linux"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-04-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha linux policy number 4.",
+      "entities": [
+        "linux"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-04-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta linux policy number 4.",
+      "entities": [
+        "linux"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-05-global",
+      "scope": "global",
+      "content": "Synthetic global backup policy number 5.",
+      "entities": [
+        "backup"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-05-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha backup policy number 5.",
+      "entities": [
+        "backup"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-05-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta backup policy number 5.",
+      "entities": [
+        "backup"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-06-global",
+      "scope": "global",
+      "content": "Synthetic global memória policy number 6.",
+      "entities": [
+        "memória"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-06-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha memória policy number 6.",
+      "entities": [
+        "memória"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-06-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta memória policy number 6.",
+      "entities": [
+        "memória"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-07-global",
+      "scope": "global",
+      "content": "Synthetic global orçamento policy number 7.",
+      "entities": [
+        "orçamento"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-07-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha orçamento policy number 7.",
+      "entities": [
+        "orçamento"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-07-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta orçamento policy number 7.",
+      "entities": [
+        "orçamento"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-08-global",
+      "scope": "global",
+      "content": "Synthetic global proveniência policy number 8.",
+      "entities": [
+        "proveniência"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-08-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha proveniência policy number 8.",
+      "entities": [
+        "proveniência"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-08-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta proveniência policy number 8.",
+      "entities": [
+        "proveniência"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-09-global",
+      "scope": "global",
+      "content": "Synthetic global instalação policy number 9.",
+      "entities": [
+        "instalação"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-09-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha instalação policy number 9.",
+      "entities": [
+        "instalação"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-09-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta instalação policy number 9.",
+      "entities": [
+        "instalação"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-10-global",
+      "scope": "global",
+      "content": "Synthetic global expiração policy number 10.",
+      "entities": [
+        "expiração"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-10-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha expiração policy number 10.",
+      "entities": [
+        "expiração"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-10-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta expiração policy number 10.",
+      "entities": [
+        "expiração"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-11-global",
+      "scope": "global",
+      "content": "Synthetic global revisão policy number 11.",
+      "entities": [
+        "revisão"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-11-alpha",
+      "scope": "project:alpha",
+      "content": "Synthetic alpha revisão policy number 11.",
+      "entities": [
+        "revisão"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "topic-11-beta",
+      "scope": "project:beta",
+      "content": "Synthetic beta revisão policy number 11.",
+      "entities": [
+        "revisão"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "stale",
+      "scope": "global",
+      "content": "sqlite synthetic excluded",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "superseded",
+      "scope": "global",
+      "content": "sqlite synthetic excluded",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "superseded"
+    },
+    {
+      "id": "expired",
+      "scope": "global",
+      "content": "sqlite synthetic excluded",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "future",
+      "scope": "global",
+      "content": "sqlite synthetic excluded",
+      "entities": [
+        "sqlite"
+      ],
+      "status": "active"
+    }
+  ],
+  "queries": [
+    {
+      "id": "q-00",
+      "project": "alpha",
+      "query": "sqlite",
+      "relevant": [
+        "topic-00-global",
+        "topic-00-alpha"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-01",
+      "project": "beta",
+      "query": "sqlite",
+      "relevant": [
+        "topic-00-global",
+        "topic-00-beta"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-02",
+      "project": "alpha",
+      "query": "docker",
+      "relevant": [
+        "topic-01-global",
+        "topic-01-alpha"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-03",
+      "project": "beta",
+      "query": "docker",
+      "relevant": [
+        "topic-01-global",
+        "topic-01-beta"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-04",
+      "project": "alpha",
+      "query": "pytest",
+      "relevant": [
+        "topic-02-global",
+        "topic-02-alpha"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-05",
+      "project": "beta",
+      "query": "pytest",
+      "relevant": [
+        "topic-02-global",
+        "topic-02-beta"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-06",
+      "project": "alpha",
+      "query": "git",
+      "relevant": [
+        "topic-03-global",
+        "topic-03-alpha"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-07",
+      "project": "beta",
+      "query": "git",
+      "relevant": [
+        "topic-03-global",
+        "topic-03-beta"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-08",
+      "project": "alpha",
+      "query": "linux",
+      "relevant": [
+        "topic-04-global",
+        "topic-04-alpha"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-09",
+      "project": "beta",
+      "query": "linux",
+      "relevant": [
+        "topic-04-global",
+        "topic-04-beta"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-10",
+      "project": "alpha",
+      "query": "backup",
+      "relevant": [
+        "topic-05-global",
+        "topic-05-alpha"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-11",
+      "project": "beta",
+      "query": "backup",
+      "relevant": [
+        "topic-05-global",
+        "topic-05-beta"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-12",
+      "project": "alpha",
+      "query": "memória",
+      "relevant": [
+        "topic-06-global",
+        "topic-06-alpha"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-13",
+      "project": "beta",
+      "query": "memória",
+      "relevant": [
+        "topic-06-global",
+        "topic-06-beta"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-14",
+      "project": "alpha",
+      "query": "orçamento",
+      "relevant": [
+        "topic-07-global",
+        "topic-07-alpha"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-15",
+      "project": "beta",
+      "query": "orçamento",
+      "relevant": [
+        "topic-07-global",
+        "topic-07-beta"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-16",
+      "project": "alpha",
+      "query": "proveniência",
+      "relevant": [
+        "topic-08-global",
+        "topic-08-alpha"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-17",
+      "project": "beta",
+      "query": "proveniência",
+      "relevant": [
+        "topic-08-global",
+        "topic-08-beta"
+      ],
+      "split": "development"
+    },
+    {
+      "id": "q-18",
+      "project": "alpha",
+      "query": "instalação",
+      "relevant": [
+        "topic-09-global",
+        "topic-09-alpha"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-19",
+      "project": "beta",
+      "query": "instalação",
+      "relevant": [
+        "topic-09-global",
+        "topic-09-beta"
+      ],
+      "split": "held-out"
+    },
+    {
+      "id": "q-20",
+      "project": "alpha",
+      "query": "unfindable-zxyz",
+      "relevant": [],
+      "split": "development"
+    },
+    {
+      "id": "q-21",
+      "project": "beta",
+      "query": "unfindable-zxyz",
+      "relevant": [],
+      "split": "development"
+    },
+    {
+      "id": "q-22",
+      "project": "alpha",
+      "query": "",
+      "relevant": [],
+      "split": "held-out"
+    },
+    {
+      "id": "q-23",
+      "project": "beta",
+      "query": "",
+      "relevant": [],
+      "split": "held-out"
+    }
+  ],
+  "label_policy": "Matching topic, global or current project, active on reference date"
+}

@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.2.0 — Release candidate (unpublished)
+
+- Portable XDG vault defaults and explicit capture allowlists; existing configured paths remain supported.
+- Explicit missing-configuration errors and opt-out precedence across broad allowlists.
+- Preflight, no-write install preview, unique private backups, serialized installation and recovery journal.
+- Config-aware quoted lifecycle/service commands, without automatic service activation.
+- Linux CI, installed-wheel smoke validation, synthetic demo and dated offline retrieval baseline.
+- MIT application license after repository authorship/dependency notice review.
+
+No live-provider effectiveness, MCP startup or improved coding-success claim is made.
+
+PR review corrections: canonical user-wide lock/journal, metadata-preserving recovery, accurate backup paths, npx prerequisite validation, correct environment-file escaping and completion of interrupted Git initialization.

@@ -285,3 +285,8 @@ after the user's actual prompt became known.
 - Handoff and prompt recall remain bounded and source-cited.
 - The daily curator produces a report only when it finds deterministic issues;
   it never mutates canonical records.
+
+
+## 2026-12-01 — Approved portable release amendment
+
+The readiness plan is approved. New-install defaults are XDG user paths with empty capture allowlists; explicit existing paths remain supported. This supersedes the original machine-specific default requirement (including FR-028), without relocating the owner's vault. Current configured defaults are global 400, project 800, handoff 400, prompt 450 estimated tokens, with 4 core/3 prompt files; earlier larger ceilings are not current defaults. See [portable installation and recovery](07-portable-installation.md), [release review](09-release-review.md), and [readiness tasks](portfolio-readiness/03-implementation-plan.md). No embeddings, multi-client capture or paid experiments are introduced.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shlex
 import tomllib
 from pathlib import Path
@@ -7,17 +8,15 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .paths import default_config_path, default_state_root
+from .paths import default_config_path, default_state_root, default_vault_root
 
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    vault_root: Path = Path("/mnt/Dump/Obsidian/Vaults/Agent-Memory")
+    vault_root: Path = Field(default_factory=default_vault_root)
     state_root: Path = Field(default_factory=default_state_root)
-    allowed_project_roots: list[Path] = Field(
-        default_factory=lambda: [Path("/mnt/Dump/Coding/Projects")]
-    )
+    allowed_project_roots: list[Path] = Field(default_factory=list)
     allowed_non_project_roots: list[Path] = Field(default_factory=list)
     denied_roots: list[Path] = Field(default_factory=list)
 
@@ -88,8 +87,10 @@ class Settings(BaseModel):
 
 
 def load_settings(path: Path | None = None) -> Settings:
-    config_path = path or default_config_path()
+    config_path = (path or default_config_path()).expanduser()
     if not config_path.exists():
+        if path is not None or os.environ.get("AGENT_MEMORY_VAULT_CONFIG"):
+            raise FileNotFoundError(f"Explicit configuration does not exist: {config_path}")
         return Settings().resolved()
     with config_path.open("rb") as handle:
         data = tomllib.load(handle)

@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 from .config import Settings
 from .paths import codex_home, xdg_config_home
@@ -28,7 +31,7 @@ def _backup(path: Path) -> Path | None:
     if not path.exists():
         return None
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    destination = path.with_name(f"{path.name}.bak.{stamp}")
+    destination = path.with_name(f"{path.name}.bak.{stamp}.{uuid4().hex}")
     shutil.copy2(path, destination)
     return destination
 
@@ -236,83 +239,221 @@ def install_app_config(config_path: Path, settings: Settings) -> Path | None:
     return backup
 
 
-def install_user_files(settings: Settings, executable_directory: Path) -> dict[str, object]:
+def _systemd_word(value: str) -> str:
+    # systemd has its own quoting, dollar expansion and percent specifiers.
+    return json.dumps(value.replace("%", "%%").replace("$", "$$"))
+
+
+def _prepare_installation(
+    settings: Settings,
+    executable_directory: Path,
+    *,
+    config_path: Path | None = None,
+) -> dict[str, object]:
+    from .gitops import initialize_vault_repository
+    from .seed import initialize_vault
+
+    settings = settings.resolved()
     config_dir = xdg_config_home() / "agent-memory-vault"
-    app_config = config_dir / "config.toml"
+    app_config = (config_path or config_dir / "config.toml").expanduser().absolute()
     environment = config_dir / "agent-memory-vault.env"
     codex_config = codex_home() / "config.toml"
     hooks_path = codex_home() / "hooks.json"
-    unit_path = xdg_config_home() / "systemd/user/agent-memory-vault.service"
-    curator_unit_path = xdg_config_home() / "systemd/user/agent-memory-vault-curator.service"
-    curator_timer_path = xdg_config_home() / "systemd/user/agent-memory-vault-curator.timer"
+    unit_dir = xdg_config_home() / "systemd/user"
+    unit_path = unit_dir / "agent-memory-vault.service"
+    curator_unit_path = unit_dir / "agent-memory-vault-curator.service"
+    curator_timer_path = unit_dir / "agent-memory-vault-curator.timer"
 
-    config_dir.mkdir(parents=True, exist_ok=True)
-    app_config_backup = install_app_config(app_config, settings)
-    if not environment.exists():
-        environment.write_text(
-            "# Keep this file mode 600 and outside Git.\nDEEPSEEK_API_KEY=\n",
-            encoding="utf-8",
+    for name in ("memory-worker", "memory-vault", "memory-context", "memory-hook"):
+        executable = executable_directory / name
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise ValueError(f"Missing installed executable: {executable}")
+    if not shutil.which("git"):
+        raise ValueError("Git is required")
+    if not shutil.which("npx"):
+        raise ValueError("Node.js/npx is required for the enabled MCP adapter")
+    existing = codex_config.read_text() if codex_config.exists() else ""
+    import tomllib
+
+    tomllib.loads(existing)
+    configured = _configure_mcpvault(_disable_native_memories(existing), settings.vault_root)
+    tomllib.loads(configured)
+    payload = json.loads(hooks_path.read_text()) if hooks_path.exists() else {"hooks": {}}
+    hooks = payload.setdefault("hooks", {})
+    for event, command, matcher in (
+        ("SessionStart", ["memory-context", "--hook"], "startup|resume|clear|compact"),
+        ("SessionEnd", ["memory-hook", "session-end"], None),
+        ("PreCompact", ["memory-hook", "pre-compact"], "manual|auto"),
+        ("UserPromptSubmit", ["memory-hook", "user-prompt-submit"], None),
+    ):
+        arguments = [
+            str(executable_directory / command[0]),
+            *command[1:],
+            "--config",
+            str(app_config),
+        ]
+        handler = {"type": "command", "command": shlex.join(arguments)}
+        if event in {"SessionEnd", "PreCompact"}:
+            handler["timeout"] = 3
+        else:
+            handler["additionalContextLimit"] = 1200 if event == "SessionStart" else 600
+        group = {"hooks": [handler]}
+        if matcher:
+            group["matcher"] = matcher
+        retained = []
+        for old in hooks.get(event, []):
+            handlers = []
+            for entry in old.get("hooks", []):
+                parts = shlex.split(entry.get("command", ""))
+                if not parts or Path(parts[0]).name not in {"memory-hook", "memory-context"}:
+                    handlers.append(entry)
+            if handlers:
+                retained.append({**old, "hooks": handlers})
+        hooks[event] = [*retained, group]
+
+    def unit(executable: str, arguments: list[str], kind: str) -> bytes:
+        command = " ".join(
+            _systemd_word(arg)
+            for arg in [
+                str(executable_directory / executable),
+                *arguments,
+                "--config",
+                str(app_config),
+            ]
         )
-        environment.chmod(0o600)
+        text = (
+            "[Unit]\nDescription=Agent Memory Vault\n\n[Service]\n"
+            f"Type={kind}\nExecStart={command}\n"
+            f"EnvironmentFile=-{json.dumps(str(environment).replace(chr(37), chr(37) * 2))}\n"
+            "NoNewPrivileges=true\nPrivateTmp=true\n"
+        )
+        if kind == "simple":
+            text += "Restart=on-failure\nRestartSec=15\n\n[Install]\nWantedBy=default.target\n"
+        return text.encode()
 
-    codex_backup = configure_codex(codex_config, settings.vault_root)
-    hooks_backup = install_hooks(hooks_path, executable_directory)
-    unit = (
-        "[Unit]\n"
-        "Description=Agent Memory Vault worker\n"
-        "After=network-online.target\n\n"
-        "[Service]\n"
-        "Type=simple\n"
-        f"ExecStart={executable_directory / 'memory-worker'} --watch\n"
-        f"EnvironmentFile=-{environment}\n"
-        "Restart=on-failure\n"
-        "RestartSec=15\n"
-        "NoNewPrivileges=true\n"
-        "PrivateTmp=true\n\n"
-        "[Install]\n"
-        "WantedBy=default.target\n"
-    )
-    unit_path.parent.mkdir(parents=True, exist_ok=True)
-    if not unit_path.exists() or unit_path.read_text(encoding="utf-8") != unit:
-        _backup(unit_path)
-        unit_path.write_text(unit, encoding="utf-8")
-
-    curator_unit = (
-        "[Unit]\n"
-        "Description=Agent Memory Vault proposal-only curator\n\n"
-        "[Service]\n"
-        "Type=oneshot\n"
-        f"ExecStart={executable_directory / 'memory-vault'} curate --write-report\n"
-        f"EnvironmentFile=-{environment}\n"
-        "NoNewPrivileges=true\n"
-        "PrivateTmp=true\n"
-    )
-    curator_timer = (
-        "[Unit]\n"
-        "Description=Daily Agent Memory Vault curator\n\n"
-        "[Timer]\n"
-        "OnCalendar=daily\n"
-        "Persistent=true\n"
-        "RandomizedDelaySec=15m\n\n"
-        "[Install]\n"
-        "WantedBy=timers.target\n"
-    )
-    for path, content in ((curator_unit_path, curator_unit), (curator_timer_path, curator_timer)):
-        if not path.exists() or path.read_text(encoding="utf-8") != content:
-            _backup(path)
-            path.write_text(content, encoding="utf-8")
-
-    return {
+    destinations = [
+        app_config,
+        codex_config,
+        hooks_path,
+        unit_path,
+        curator_unit_path,
+        curator_timer_path,
+        environment,
+    ]
+    if len(set(path.resolve() for path in destinations)) != len(destinations):
+        raise ValueError("Installation destinations overlap")
+    files = {
+        app_config: (render_config(settings).encode(), 0o600),
+        codex_config: (
+            configured.encode(),
+            codex_config.stat().st_mode & 0o777 if codex_config.exists() else 0o600,
+        ),
+        hooks_path: ((json.dumps(payload, indent=2) + "\n").encode(), 0o600),
+        unit_path: (unit("memory-worker", ["--watch"], "simple"), 0o644),
+        curator_unit_path: (unit("memory-vault", ["curate", "--write-report"], "oneshot"), 0o644),
+        curator_timer_path: (
+            b"[Unit]\nDescription=Daily memory curator\n\n[Timer]\n"
+            b"OnCalendar=daily\nPersistent=true\nRandomizedDelaySec=15m\n\n"
+            b"[Install]\nWantedBy=timers.target\n",
+            0o644,
+        ),
+    }
+    # Existing user-selected permission bits are part of the preserved metadata.
+    # Defaults apply only to newly created destinations.
+    for path, (content, default_mode) in files.items():
+        mode = path.stat().st_mode & 0o7777 if path.exists() else default_mode
+        files[path] = (content, mode)
+    if not environment.exists():
+        files[environment] = (b"# Keep private; do not commit.\nDEEPSEEK_API_KEY=\n", 0o600)
+    if len(files) != len(set(path.resolve() for path in files)):
+        raise ValueError("Installation destinations overlap")
+    for path in [*files, environment, settings.vault_root, settings.state_root]:
+        if any(part.is_symlink() for part in [path, *path.parents]):
+            raise ValueError(f"Symlink installation destination: {path}")
+        parent = path.parent
+        while not parent.exists():
+            parent = parent.parent
+        if not parent.is_dir() or not os.access(parent, os.W_OK | os.X_OK):
+            raise ValueError(f"Destination is not writable: {path}")
+    for directory in [settings.state_root, root_path()]:
+        if directory == settings.vault_root or directory.is_relative_to(settings.vault_root):
+            raise ValueError("Runtime state and application must be outside the vault")
+    if settings.vault_root.is_relative_to(root_path()):
+        raise ValueError("Vault must be outside the application")
+    if any(path.is_relative_to(settings.vault_root) for path in files):
+        raise ValueError("User configuration must be outside the vault")
+    if (
+        settings.vault_root.exists()
+        and any(settings.vault_root.iterdir())
+        and not (settings.vault_root / "00-system/memory-schema.md").is_file()
+    ):
+        raise ValueError("Refusing to initialize a nonempty unrecognized vault")
+    git_prefix = ["git"]
+    needs_initial_commit = True
+    if (settings.vault_root / ".git").exists():
+        git_prefix += ["-C", str(settings.vault_root)]
+        probe = subprocess.run([*git_prefix, "rev-parse", "--verify", "HEAD"], capture_output=True)
+        needs_initial_commit = probe.returncode != 0
+    if needs_initial_commit:
+        for key in ("user.name", "user.email"):
+            identity = subprocess.run([*git_prefix, "config", "--get", key], capture_output=True)
+            if identity.returncode or not identity.stdout.strip():
+                raise ValueError(f"Configure Git {key} before installation")
+    result = {
         "app_config": str(app_config),
-        "app_config_backup": str(app_config_backup or ""),
         "environment": str(environment),
-        "codex_config_backup": str(codex_backup or ""),
-        "mcp_server": MCP_SERVER_NAME,
-        "mcp_package": MCPVAULT_PACKAGE,
-        "mcp_enabled_tools": list(MCP_READ_ONLY_TOOLS),
-        "hooks_backup": str(hooks_backup or ""),
         "hooks": str(hooks_path),
         "systemd_unit": str(unit_path),
         "curator_systemd_unit": str(curator_unit_path),
         "curator_systemd_timer": str(curator_timer_path),
+        "app_config_backup": "",
+        "codex_config_backup": "",
+        "hooks_backup": "",
+        "mcp_server": MCP_SERVER_NAME,
+        "mcp_package": MCPVAULT_PACKAGE,
+        "mcp_enabled_tools": list(MCP_READ_ONLY_TOOLS),
     }
+
+    def initialize():
+        if not (settings.vault_root / "00-system/memory-schema.md").exists():
+            initialize_vault(settings)
+        initialize_vault_repository(settings.vault_root)
+
+    return result, files, initialize
+
+
+def install_user_files(settings, executable_directory, *, config_path=None, dry_run=False):
+    from .transaction import apply_files
+
+    if dry_run:
+        result, files, _ = _prepare_installation(
+            settings, executable_directory, config_path=config_path
+        )
+        return {
+            **result,
+            "status": "dry_run",
+            "recovery_journal": "",
+            "planned_files": [str(path) for path in files],
+        }
+    result = {}
+
+    def planner():
+        planned, files, initialize = _prepare_installation(
+            settings, executable_directory, config_path=config_path
+        )
+        result.update(planned)
+        return files, initialize
+
+    # A user-wide journal/lock is independent of configurable runtime state.
+    transaction = apply_files(
+        None, Path.home() / ".local/state/agent-memory-vault-installer", None, planner=planner
+    )
+    backups = transaction["backups"]
+    result["app_config_backup"] = backups.get(result["app_config"], "")
+    result["codex_config_backup"] = backups.get(str(codex_home() / "config.toml"), "")
+    result["hooks_backup"] = backups.get(result["hooks"], "")
+    return {**result, **transaction}
+
+
+def root_path() -> Path:
+    return Path(__file__).resolve().parents[2]

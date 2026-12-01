@@ -225,3 +225,8 @@ an object-storage repository; no public Git remote is permitted.
 - **Overengineering RAG:** deferred until deterministic FTS/entity/relation retrieval shows measurable limits.
 - **MCP supply-chain drift:** controlled by an exact package version, explicit tool allowlist, and upgrade-time smoke tests.
 - **Unintended vault disclosure:** controlled by the separate agent vault, local permissions, read-only tools, and client-side consent/approval policy; selected note content still reaches the model provider when read.
+
+
+## 2026-12-01 — Approved portable release amendment
+
+The readiness plan is approved. New-install defaults are XDG user paths with empty capture allowlists; explicit existing paths remain supported. This supersedes the original machine-specific default requirement (including FR-028), without relocating the owner's vault. Current configured defaults are global 400, project 800, handoff 400, prompt 450 estimated tokens, with 4 core/3 prompt files; earlier larger ceilings are not current defaults. See [portable installation and recovery](07-portable-installation.md), [release review](09-release-review.md), and [readiness tasks](portfolio-readiness/03-implementation-plan.md). No embeddings, multi-client capture or paid experiments are introduced.

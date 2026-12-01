@@ -92,3 +92,18 @@ and run `codex mcp remove agent_memory_vault` if read-only MCP access is no
 longer wanted. Re-enable Codex native memories only if returning to that memory
 layer. Preserve the Obsidian vault and Git history unless explicitly choosing
 to delete them.
+
+
+## Portable installation defaults
+
+New configurations use `$XDG_DATA_HOME/agent-memory-vault/vault` (or
+`~/.local/share/agent-memory-vault/vault`). Existing explicit vault and capture-root
+settings are preserved. Capture is disabled until roots are explicitly allowlisted;
+Git projects must also satisfy the existing trust and opt-out checks.
+An explicit `--config` takes precedence over `AGENT_MEMORY_VAULT_CONFIG`; a missing
+explicit configuration is an error, not permission to install default settings.
+
+
+## 2026-12-01 — Approved portable release amendment
+
+The readiness plan is approved. New-install defaults are XDG user paths with empty capture allowlists; explicit existing paths remain supported. This supersedes the original machine-specific default requirement (including FR-028), without relocating the owner's vault. Current configured defaults are global 400, project 800, handoff 400, prompt 450 estimated tokens, with 4 core/3 prompt files; earlier larger ceilings are not current defaults. See [portable installation and recovery](07-portable-installation.md), [release review](09-release-review.md), and [readiness tasks](portfolio-readiness/03-implementation-plan.md). No embeddings, multi-client capture or paid experiments are introduced.

@@ -1,0 +1,78 @@
+{
+  "working_diff_sha256": "9ac2463a45b7b5b660596bc8e5e5a381b4201bd03224b4a0eda43ae1310eebcf",
+  "corpus_sha256": "44014a2a3d5ada0e1f5fc55b9f94bab1187cafaa522793ce7e37ef5b070be5d1",
+  "corpus_version": 1,
+  "records": 40,
+  "queries": 24,
+  "repetitions": 20,
+  "reference_date": "2026-12-01",
+  "python": "3.14.7",
+  "platform": "Linux-7.2.11-200.nobara.fc44.x86_64-x86_64-with-glibc2.43",
+  "revision": "7140ba6eb46621b3805df7d5356543166bda3009",
+  "context_latency_ms_median": 30.421425002714386,
+  "context_latency_ms_p95": 32.11328799807234,
+  "isolation_violations": [],
+  "empty_expected_runs": 80,
+  "false_positive_empty_runs": 80,
+  "configuration": {
+    "vault_root": "/tmp/memory-vault-evaluation-20261201/vault",
+    "state_root": "/tmp/memory-vault-evaluation-20261201/state",
+    "allowed_project_roots": [],
+    "allowed_non_project_roots": [],
+    "denied_roots": [],
+    "global_token_budget": 400,
+    "project_token_budget": 800,
+    "handoff_token_budget": 400,
+    "prompt_token_budget": 450,
+    "max_context_files": 4,
+    "max_prompt_context_files": 3,
+    "handoff_ttl_days": 7,
+    "classifier_model": "deepseek-v4-flash",
+    "classifier_base_url": "https://api.deepseek.com",
+    "classifier_api_key_env": "DEEPSEEK_API_KEY",
+    "classifier_max_tokens": 1200,
+    "monthly_budget_usd": 5.0,
+    "input_cost_per_million": 0.14,
+    "output_cost_per_million": 0.28,
+    "worker_poll_seconds": 30,
+    "max_attempts": 3,
+    "backup_command": []
+  },
+  "limitations": [
+    "Synthetic relevance labels; no live model task effectiveness",
+    "Token counts are character-based estimates",
+    "Ranking and context timings each include their own full rebuild",
+    "Prompt payload measured; SessionStart/handoff are separate demo lanes",
+    "Baseline records current ranking and selection without tuning"
+  ],
+  "by_split": {
+    "development": {
+      "1": {
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "3": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0
+      },
+      "5": {
+        "precision": 0.4,
+        "recall": 1.0
+      }
+    },
+    "held-out": {
+      "1": {
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "3": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0
+      },
+      "5": {
+        "precision": 0.4,
+        "recall": 1.0
+      }
+    }
+  }
+}

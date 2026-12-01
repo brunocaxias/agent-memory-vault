@@ -22,13 +22,14 @@ def _active_records(
     project_slug: str | None,
     *,
     include_all_scopes: bool = False,
+    reference_date: date | None = None,
 ) -> list[MemoryRecord]:
-    today = date.today()
+    today = reference_date or date.today()
     records: list[MemoryRecord] = []
     for path in Vault(vault_root).memory_files():
         try:
             record = load_record(path)
-        except (OSError, ValueError, yaml.YAMLError):
+        except OSError, ValueError, yaml.YAMLError:
             continue
         if record.status != "active" or record.review_after < today:
             continue
@@ -36,8 +37,10 @@ def _active_records(
             continue
         if record.effective_to and record.effective_to < today:
             continue
-        if include_all_scopes or record.scope == "global" or (
-            project_slug and record.scope == f"project:{project_slug}"
+        if (
+            include_all_scopes
+            or record.scope == "global"
+            or (project_slug and record.scope == f"project:{project_slug}")
         ):
             records.append(record)
     return records
@@ -47,7 +50,9 @@ def _database_path(state_root: Path) -> Path:
     return state_root / "retrieval" / "canonical-memory.sqlite3"
 
 
-def refresh_index(vault_root: Path, state_root: Path) -> Path:
+def refresh_index(
+    vault_root: Path, state_root: Path, *, reference_date: date | None = None
+) -> Path:
     """Rebuild the disposable local FTS index from canonical Markdown."""
     path = _database_path(state_root)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -59,7 +64,9 @@ def refresh_index(vault_root: Path, state_root: Path) -> Path:
             "id UNINDEXED, scope UNINDEXED, priority UNINDEXED, kind UNINDEXED, "
             "content, entities, concepts, relations, path UNINDEXED)"
         )
-        for record in _active_records(vault_root, project_slug=None, include_all_scopes=True):
+        for record in _active_records(
+            vault_root, project_slug=None, include_all_scopes=True, reference_date=reference_date
+        ):
             connection.execute(
                 "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
@@ -114,9 +121,10 @@ def rank_records(
     *,
     project_slug: str | None,
     query: str,
+    reference_date: date | None = None,
 ) -> list[MemoryRecord]:
     """Rank active scope-eligible records using FTS plus deterministic authority signals."""
-    index_path = refresh_index(vault_root, state_root)
+    index_path = refresh_index(vault_root, state_root, reference_date=reference_date)
     lexical = _fts_ids(index_path, query, project_slug)
     query_tokens = set(_tokens(query))
     priority = {"high": 3.0, "medium": 2.0, "low": 1.0}
@@ -130,7 +138,7 @@ def rank_records(
     }
 
     scored: list[tuple[float, MemoryRecord]] = []
-    for record in _active_records(vault_root, project_slug):
+    for record in _active_records(vault_root, project_slug, reference_date=reference_date):
         labels = set(_tokens(" ".join([*record.entities, *record.concepts])))
         relation_tokens = set(
             _tokens(" ".join(f"{relation.type} {relation.target}" for relation in record.relations))
