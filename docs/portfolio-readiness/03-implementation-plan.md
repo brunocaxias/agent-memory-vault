@@ -10,8 +10,8 @@ Status: approved for implementation on 2026-12-01. Parent product docs remain au
 - [x] TASK-002 Implement approved path/config/eligibility defaults with legacy override preservation. Map PR-FR-001/002 to tests for fresh and existing-user settings. Depends on TASK-001 and path-policy confirmation.
 - [x] TASK-003 Preflight installation and preserve recoverable state across partial failures. Review backup naming collisions and all mutation boundaries, including vault initialization. Acceptance: PR-AC-001/002/003. Depends on TASK-002.
 - [x] TASK-004 Validate generated hook/systemd commands and custom config propagation; update static templates. Verify wheel assets and stable executable paths without service activation. Acceptance: PR-AC-004 and installed-wheel smoke evidence. Depends on TASK-003.
-- [ ] TASK-005 Add proposed Linux GitHub Actions checks using locked dependencies, pytest, Ruff and isolated install/recovery smoke tests. Read back a real CI result. Acceptance: PR-AC-005. Depends on TASK-004 and CI confirmation.
-- [ ] TASK-006 Update README, runbook, parent requirements/decision log and compatibility table to match implemented behavior. Record exact tested host version and distinguish mocked versus real integrations. Prepare focused PR for Issue #1. Depends on TASK-005. Do not close the Issue merely because a PR exists.
+- [x] TASK-005 Add proposed Linux GitHub Actions checks using locked dependencies, pytest, Ruff and isolated install/recovery smoke tests. Read back a real CI result. Acceptance: PR-AC-005. Depends on TASK-004 and CI confirmation.
+- [x] TASK-006 Update README, runbook, parent requirements/decision log and compatibility table to match implemented behavior. Record exact tested host version and distinguish mocked versus real integrations. Prepare focused PR for Issue #1. Depends on TASK-005. Do not close the Issue merely because a PR exists.
 
 ### M2 — Synthetic demo and measured baseline (Issue #2)
 
@@ -39,17 +39,17 @@ For each implementation task, run focused meaningful tests then required full py
 
 | Plan task | Plane item | Status |
 | --- | --- | --- |
-| TASK-001 | Pending | Pending |
-| TASK-002 | Pending | Pending |
-| TASK-003 | Pending | Pending |
-| TASK-004 | Pending | Pending |
-| TASK-005 | Pending | Pending |
-| TASK-006 | Pending | Pending |
-| TASK-007 | Pending | Pending |
-| TASK-008 | Pending | Pending |
-| TASK-009 | Pending | Pending |
-| TASK-010 | Pending | Pending |
-| TASK-011 | Pending | Pending |
+| TASK-001 | Pending | Complete; local/GitHub evidence |
+| TASK-002 | Pending | Complete; local/GitHub evidence |
+| TASK-003 | Pending | Complete; local/GitHub evidence |
+| TASK-004 | Pending | Complete; local/GitHub evidence |
+| TASK-005 | Pending | Complete; local/GitHub evidence |
+| TASK-006 | Pending | Complete; local/GitHub evidence |
+| TASK-007 | Pending | Complete; local/GitHub evidence |
+| TASK-008 | Pending | Complete; local/GitHub evidence |
+| TASK-009 | Pending | Complete; local/GitHub evidence |
+| TASK-010 | Pending | Complete; local/GitHub evidence |
+| TASK-011 | Pending | Complete; local/GitHub evidence |
 | TASK-012 | Pending | Pending |
 
 ## 2026-12-01 implementation checkpoint
@@ -62,4 +62,14 @@ TASK-002/003/004: portable configuration, opt-out precedence, locked private jou
 
 Validation: 50 tests pass; Ruff passes; built-wheel install/reinstall/preview/validation/demo passes outside source checkout. No owner configuration, service or vault was modified. Evaluation: zero scope/lifecycle failures; 80/80 empty/no-match runs falsely returned context. Preserve this baseline; ranking improvement remains follow-up.
 
-TASK-005/006 await remote CI and PR readback. TASK-012 awaits candidate review/publication decision; no release, default-branch merge or live upgrade is authorized by these checks.
+TASK-005/006 completed: draft PR #3 is open and both push/PR GitHub validation runs passed for implementation commit 41d5ccb. GitGuardian also reported success. TASK-012 awaits candidate review/publication decision; no release, default-branch merge or live upgrade is authorized by these checks.
+
+## Candidate delivered for owner review
+
+- PR: https://github.com/brunocaxias/agent-memory-vault/pull/3 (draft; not merged).
+- Successful CI: https://github.com/brunocaxias/agent-memory-vault/actions/runs/46568465046
+- Implementation commit: `41d5ccb53d1c97f773c511398a4cc94fe3881de5`.
+- TASK-001 through TASK-011: completed for the approved offline readiness scope. TASK-012: implementation candidate delivered; owner review and separately authorized publication remain pending.
+- Installed host CLI observed: codex-cli 0.172.0. This is inventory only; no live lifecycle/MCP/provider compatibility claim is made.
+- Plane remains unavailable/unconfigured; no tracking objects were invented or duplicated.
+- Next: review PR #3; authorize merge/release separately, or request candidate changes. Ranking abstention is a documented follow-up, not a silently applied optimization.

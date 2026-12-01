@@ -13,3 +13,7 @@ Candidate version: 0.2.0. No GitHub release, registry publication, default-branc
 Live classifier model/prices, actual MCP startup and real Codex lifecycle compatibility remain unverified in this phase. Remote backup remains optional and untested without a configured destination. No claims of inference savings or coding-success gains follow from the offline baseline.
 
 History text scan: five matched blob/path pairs reviewed. Two classifier matches are false positives on an environment lookup expression; remaining matches are intentional synthetic tests. See `history-scan-summary.json`. No credential literal was identified; this does not certify arbitrary binary content or external dependencies.
+
+## Verified delivery
+
+Draft [PR #3](https://github.com/brunocaxias/agent-memory-vault/pull/3) contains the candidate. Push and pull-request Linux validation passed for implementation commit 41d5ccb; [PR run](https://github.com/brunocaxias/agent-memory-vault/actions/runs/46568465046). GitGuardian reported success independently. Local suite: 50 passed; Ruff passed; 0.2.0 wheel smoke passed. Host CLI inventory: codex-cli 0.172.0, without live hook execution.
