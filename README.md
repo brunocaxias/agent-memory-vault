@@ -124,15 +124,37 @@ They do not establish live provider reliability or universal Codex compatibility
 ## Limitations and roadmap
 
 This is an early Codex-focused implementation, not a general cross-agent memory
-service. Defaults and deployment templates still reflect the original workstation.
-Portability, supported Codex-version documentation, CI, and broader lifecycle and
-retrieval regression tests are priorities. No root license file is currently provided;
-reuse and redistribution terms need clarification before a packaged release.
+service. Portable defaults, recoverable installation and Linux CI are implemented in the 0.2.0
+release candidate. Live provider/MCP compatibility remains unverified. The application
+is [MIT-licensed](LICENSE); separately installed dependencies retain their own terms.
 
 ### Future evaluation
 
-No task-completion, token-savings, or retrieval-quality benchmark is published here.
+The offline [retrieval baseline](benchmarks/README.md) records synthetic relevance and failures.
+No task-completion or inference token-savings benchmark has been run.
 A reproducible evaluation should compare no memory, full context, and selective
 retrieval on a fixed task set, recording retrieval precision/recall, task success,
 tokens, latency, and human intervention. Report model/version, corpus, prompts,
 and repeated runs; keep private transcripts out of the benchmark.
+
+
+## Portable installation defaults
+
+New configurations use `$XDG_DATA_HOME/agent-memory-vault/vault` (or
+`~/.local/share/agent-memory-vault/vault`). Existing explicit vault and capture-root
+settings are preserved. Capture is disabled until roots are explicitly allowlisted;
+Git projects must also satisfy the existing trust and opt-out checks.
+An explicit `--config` takes precedence over `AGENT_MEMORY_VAULT_CONFIG`; a missing
+explicit configuration is an error, not permission to install default settings.
+
+
+## Portable release candidate (0.2.0)
+
+See [installation and recovery](docs/07-portable-installation.md), [release review](docs/09-release-review.md) and [changelog](CHANGELOG.md). `memory-vault install --dry-run` previews destinations without writing. Installation does not activate services.
+
+```sh
+memory-vault demo --output /tmp/memory-demo-new
+memory-vault evaluate --output /tmp/memory-evaluation-new
+```
+
+These commands create fresh, disposable synthetic artifacts and never call a model. Retrieval results are a baseline, not proof of coding-task gains. Token estimates are character-based. See the [deferred live protocol](docs/08-live-evaluation-protocol.md).

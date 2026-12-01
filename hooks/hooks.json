@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/mnt/Dump/Coding/Projects/agent-memory-vault/.venv/bin/memory-context --hook",
+            "command": "/absolute/path/to/persistent-venv/bin/memory-context --hook",
             "statusMessage": "Loading persistent Obsidian memory",
             "additionalContextLimit": 1200
           }
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/mnt/Dump/Coding/Projects/agent-memory-vault/.venv/bin/memory-hook session-end",
+            "command": "/absolute/path/to/persistent-venv/bin/memory-hook session-end",
             "timeout": 3
           }
         ]
@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/mnt/Dump/Coding/Projects/agent-memory-vault/.venv/bin/memory-hook pre-compact",
+            "command": "/absolute/path/to/persistent-venv/bin/memory-hook pre-compact",
             "timeout": 3
           }
         ]
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/mnt/Dump/Coding/Projects/agent-memory-vault/.venv/bin/memory-hook user-prompt-submit",
+            "command": "/absolute/path/to/persistent-venv/bin/memory-hook user-prompt-submit",
             "statusMessage": "Retrieving relevant persistent memory",
             "additionalContextLimit": 600
           }

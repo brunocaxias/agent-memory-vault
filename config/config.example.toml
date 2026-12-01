@@ -1,5 +1,6 @@
-vault_root = "/mnt/Dump/Obsidian/Vaults/Agent-Memory"
-allowed_project_roots = ["/mnt/Dump/Coding/Projects"]
+# vault_root omitted: defaults to the XDG data directory.
+# Set an absolute vault_root to preserve your existing vault.
+allowed_project_roots = []
 allowed_non_project_roots = []
 denied_roots = []
 

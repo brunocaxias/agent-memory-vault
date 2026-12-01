@@ -70,6 +70,10 @@ def resolve_capture_context(cwd: Path, settings: Settings) -> CaptureContext:
     if any(is_within(path, root) for root in settings.denied_roots):
         return CaptureContext(False, path, None, None, "cwd is under a denied root")
 
+    opted_out_root = find_git_root(path)
+    if opted_out_root is not None and project_opted_out(opted_out_root):
+        return CaptureContext(False, path, opted_out_root, None, "project opted out")
+
     if any(is_within(path, root) for root in settings.allowed_non_project_roots):
         return CaptureContext(True, path, None, None, "allowlisted non-project directory")
 

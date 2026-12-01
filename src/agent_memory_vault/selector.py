@@ -134,12 +134,14 @@ def build_prompt_context_pack(
     *,
     project_slug: str | None,
     prompt: str,
+    reference_date: date | None = None,
 ) -> ContextPack:
     records = rank_records(
         settings.vault_root,
         settings.state_root,
         project_slug=project_slug,
         query=prompt,
+        reference_date=reference_date,
     )
     lines, files = _select(
         records,
