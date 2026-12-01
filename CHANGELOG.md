@@ -16,3 +16,5 @@ PR review corrections: canonical user-wide lock/journal, metadata-preserving rec
 Retrieval readiness fixes: abstain without query relevance, preserve ranked prompt selection, enforce full prompt-payload budgets, and retain the immutable baseline alongside the corrected 480-run comparison.
 
 The public library version now derives from installed package metadata; the wheel smoke verifies it agrees with the 0.2.0 candidate metadata.
+
+Release preflight reviewed current provider pricing: conservative Flash peak/cache-miss estimates are $0.30/M input and $1.20/M output; existing overrides and monthly cap remain supported.

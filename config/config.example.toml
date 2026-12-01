@@ -17,8 +17,8 @@ classifier_base_url = "https://api.deepseek.com"
 classifier_api_key_env = "DEEPSEEK_API_KEY"
 classifier_max_tokens = 1200
 monthly_budget_usd = 5.0
-input_cost_per_million = 0.14
-output_cost_per_million = 0.28
+input_cost_per_million = 0.30
+output_cost_per_million = 1.20
 
 worker_poll_seconds = 30
 max_attempts = 3
