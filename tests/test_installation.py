@@ -306,3 +306,23 @@ def test_systemd_file_path_does_not_apply_command_dollar_escaping(isolated, tmp_
     assert "$$cash" not in environment_line
     command = next(line for line in unit.splitlines() if line.startswith("ExecStart="))
     assert "$$cash%%with space" in command
+
+
+@pytest.mark.parametrize("destination", ["app_config", "hooks", "systemd_unit"])
+def test_installer_preserves_custom_modes_on_existing_files(isolated, destination):
+    settings, binaries = isolated
+    initial = install_user_files(settings, binaries)
+    path = Path(initial[destination])
+    path.chmod(0o640)
+    if destination == "hooks":
+        path.write_text('{"hooks": {}}\n')
+    elif destination == "app_config":
+        path.write_text("# Synthetic existing config\n")
+    else:
+        path.write_text("[Service]\nType=oneshot\n")
+    os.setxattr(path, "user.preserved", b"synthetic")
+    before = transaction.metadata(path)
+    result = install_user_files(settings, binaries)
+    assert result["status"] == "installed"
+    assert transaction.metadata(path) == before
+    assert install_user_files(settings, binaries)["changed_files"] == []

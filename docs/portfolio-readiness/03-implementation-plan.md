@@ -73,3 +73,7 @@ TASK-005/006 completed: draft PR #3 is open and both push/PR GitHub validation r
 - Installed host CLI observed: codex-cli 0.172.0. This is inventory only; no live lifecycle/MCP/provider compatibility claim is made.
 - Plane remains unavailable/unconfigured; no tracking objects were invented or duplicated.
 - Next: review PR #3; authorize merge/release separately, or request candidate changes. Ranking abstention is a documented follow-up, not a silently applied optimization.
+
+## Owner-authorized merge gate — 2026-12-01
+
+Owner authorized independent toolkit review, correction/validation and merge without another approval prompt. Three initial reviews plus one final premium review completed; all findings corrected. Final local validation: 60 tests, Ruff, diff checks, wheel smoke and actual POSIX ACL preservation/recovery. Exact-head remote CI remains mandatory before merge. Release/live upgrade remain deferred. Review audit: `docs/10-pr-review.md`.

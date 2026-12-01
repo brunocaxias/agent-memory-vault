@@ -358,6 +358,11 @@ def _prepare_installation(
             0o644,
         ),
     }
+    # Existing user-selected permission bits are part of the preserved metadata.
+    # Defaults apply only to newly created destinations.
+    for path, (content, default_mode) in files.items():
+        mode = path.stat().st_mode & 0o7777 if path.exists() else default_mode
+        files[path] = (content, mode)
     if not environment.exists():
         files[environment] = (b"# Keep private; do not commit.\nDEEPSEEK_API_KEY=\n", 0o600)
     if len(files) != len(set(path.resolve() for path in files)):
