@@ -44,3 +44,7 @@ memory-vault evaluate --output /tmp/memory-evaluation-new
 Output directories must not already exist. Demo/evaluation use synthetic records and no real provider credentials. The wheel smoke uses a temporary HOME/XDG/Codex layout and installs locked runtime dependencies. Remote CI must pass before treating the release candidate as verified.
 
 The systemd command serializer escapes dollars for ExecStart; EnvironmentFile paths preserve literal dollars and escape only systemd specifiers. See [systemd command expansion](https://www.freedesktop.org/software/systemd/man/260/systemd.service.html) and [environment file directives](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec).
+
+## Classifier price assumptions reviewed 2026-12-01
+
+New configurations use conservative peak/cache-miss Flash rates of $0.30 per million input tokens and $1.20 per million output tokens, with the existing $5 estimated monthly cap unchanged. The configured `deepseek-v4-flash` alias remains accepted but is served/billed as the current Flash model. Off-peak/cache discounts can make actual bills lower. Existing explicit rate overrides are preserved and must be reviewed by the operator; this is estimated accounting, not a provider-side hard spending limit. Verify rates before activation as they can change. Source: [DeepSeek official pricing](https://api-docs.deepseek.com/quick_start/pricing/).

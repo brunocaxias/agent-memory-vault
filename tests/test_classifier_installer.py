@@ -155,6 +155,16 @@ def test_configure_codex_applies_memory_and_mcp_policy_with_one_backup(tmp_path:
     assert config["features"]["memories"] is False
     assert config["memories"]["generate_memories"] is False
     assert config["memories"]["use_memories"] is False
-    assert config["mcp_servers"][MCP_SERVER_NAME]["enabled_tools"] == list(
-        MCP_READ_ONLY_TOOLS
-    )
+    assert config["mcp_servers"][MCP_SERVER_NAME]["enabled_tools"] == list(MCP_READ_ONLY_TOOLS)
+
+
+def test_budget_accounts_for_conservative_flash_peak_rates(tmp_path):
+    from agent_memory_vault.budget import MonthlyBudget
+
+    config = Settings(vault_root=tmp_path / "vault", state_root=tmp_path / "state")
+    budget = MonthlyBudget(config.state_root, config)
+    assert budget.record(1000, 1000) == pytest.approx(0.0015)
+    assert budget.spent() == pytest.approx(0.0015)
+    assert config.monthly_budget_usd == 5.0
+    overridden = config.model_copy(update={"input_cost_per_million": 0.5})
+    assert overridden.input_cost_per_million == 0.5

@@ -33,8 +33,8 @@ class Settings(BaseModel):
     classifier_api_key_env: str = "DEEPSEEK_API_KEY"
     classifier_max_tokens: int = 1200
     monthly_budget_usd: float = 5.0
-    input_cost_per_million: float = 0.14
-    output_cost_per_million: float = 0.28
+    input_cost_per_million: float = 0.30
+    output_cost_per_million: float = 1.20
 
     worker_poll_seconds: int = 30
     max_attempts: int = 3
