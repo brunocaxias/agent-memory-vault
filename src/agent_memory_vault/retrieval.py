@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -10,11 +11,15 @@ import yaml
 from .models import MemoryRecord
 from .vault import Vault, load_record
 
-_QUERY_TOKEN = re.compile(r"[a-z0-9][a-z0-9_-]{1,79}", re.IGNORECASE)
+_QUERY_TOKEN = re.compile(r"[^\W_][\w-]{1,79}")
 
 
 def _tokens(text: str) -> list[str]:
-    return list(dict.fromkeys(token.casefold() for token in _QUERY_TOKEN.findall(text)))
+    return list(
+        dict.fromkeys(
+            token.casefold() for token in _QUERY_TOKEN.findall(unicodedata.normalize("NFC", text))
+        )
+    )
 
 
 def _active_records(
@@ -143,14 +148,18 @@ def rank_records(
         relation_tokens = set(
             _tokens(" ".join(f"{relation.type} {relation.target}" for relation in record.relations))
         )
+        label_matches = query_tokens & labels
+        relation_matches = query_tokens & relation_tokens
+        # Scope and authority can prioritize evidence, but cannot create relevance.
+        if record.id not in lexical and not label_matches and not relation_matches:
+            continue
         score = lexical.get(record.id, 0.0) * 4.0
-        score += len(query_tokens & labels) * 3.0
-        score += len(query_tokens & relation_tokens) * 1.5
+        score += len(label_matches) * 3.0
+        score += len(relation_matches) * 1.5
         score += priority[record.priority] + authority[record.type]
         if record.scope != "global":
             score += 0.5
-        if score > priority[record.priority] + authority[record.type]:
-            scored.append((score, record))
+        scored.append((score, record))
     ranked = sorted(
         scored,
         key=lambda item: (item[0], item[1].created, item[1].id),

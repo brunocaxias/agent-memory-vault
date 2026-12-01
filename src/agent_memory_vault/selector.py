@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -41,14 +42,22 @@ def _select(
     budget: int,
     maximum_files: int,
     vault_root: Path,
+    *,
+    preserve_order: bool = False,
+    payload_cost: Callable[[list[str], list[Path]], int] | None = None,
 ) -> tuple[list[str], list[Path]]:
     lines: list[str] = []
     files: list[Path] = []
     used = 0
-    for record in sorted(records, key=_priority, reverse=True):
+    ordered = records if preserve_order else sorted(records, key=_priority, reverse=True)
+    for record in ordered:
         line = _render_memory(record, vault_root)
         tokens = estimate_tokens(line)
-        if used + tokens > budget or len(files) >= maximum_files:
+        candidate_files = files + ([record.path] if record.path else [])
+        candidate_cost = (
+            payload_cost([*lines, line], candidate_files) if payload_cost else used + tokens
+        )
+        if candidate_cost > budget or len(files) >= maximum_files:
             continue
         lines.append(line)
         if record.path:
@@ -129,6 +138,23 @@ def build_context_pack(
     return ContextPack("\n".join(sections) + "\n", files)
 
 
+def _prompt_text(lines: list[str], files: list[Path], vault_root: Path) -> str:
+    return (
+        "\n".join(
+            [
+                "# Prompt-relevant persistent memory",
+                "Use these source-cited records only when relevant to the current prompt.",
+                "",
+                *lines,
+                "",
+                "## Manifest",
+                *[f"- {path.relative_to(vault_root)}" for path in files],
+            ]
+        )
+        + "\n"
+    )
+
+
 def build_prompt_context_pack(
     settings: Settings,
     *,
@@ -148,16 +174,11 @@ def build_prompt_context_pack(
         settings.prompt_token_budget,
         settings.max_prompt_context_files,
         settings.vault_root,
+        preserve_order=True,
+        payload_cost=lambda lines, files: estimate_tokens(
+            _prompt_text(lines, files, settings.vault_root)
+        ),
     )
     if not files:
         return ContextPack("", ())
-    sections = [
-        "# Prompt-relevant persistent memory",
-        "Use these source-cited records only when relevant to the current prompt.",
-        "",
-        *lines,
-        "",
-        "## Manifest",
-        *[f"- {path.relative_to(settings.vault_root)}" for path in files],
-    ]
-    return ContextPack("\n".join(sections) + "\n", tuple(files))
+    return ContextPack(_prompt_text(lines, files, settings.vault_root), tuple(files))

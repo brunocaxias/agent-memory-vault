@@ -15,3 +15,4 @@ def test_evaluation_is_dated_scoped_and_reports_failures(tmp_path):
     assert result["reference_date"] == "2026-12-01"
     assert result["isolation_violations"] == []
     assert result["empty_expected_runs"] == 4
+    assert result["false_positive_empty_runs"] == 0

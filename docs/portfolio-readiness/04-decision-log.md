@@ -22,3 +22,7 @@ The recommended approach minimizes architecture changes and avoids migrating the
 ## 2026-12-01 — Owner approved implementation
 
 The proposed defaults, Linux GitHub Actions, existing stack and offline scope were approved. MIT was selected subject to rights review. Existing user paths are preserved. Implementation uses a locked private recovery journal and never deletes a canonical vault. Version 0.2.0 remains an unpublished candidate.
+
+## 2026-12-01 — Complete retrieval correctness follow-up
+
+Require query evidence before applying authority/scope bonuses, preserve ranked order under context limits, budget the full prompt payload and normalize Unicode query words. Retain the original corpus/labels/raw baseline and publish corrected raw measurements separately. No new stack, semantic index, provider or live integration was added.
