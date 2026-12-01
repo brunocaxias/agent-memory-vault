@@ -14,3 +14,5 @@ No live-provider effectiveness, MCP startup or improved coding-success claim is 
 PR review corrections: canonical user-wide lock/journal, metadata-preserving recovery, accurate backup paths, npx prerequisite validation, correct environment-file escaping and completion of interrupted Git initialization.
 
 Retrieval readiness fixes: abstain without query relevance, preserve ranked prompt selection, enforce full prompt-payload budgets, and retain the immutable baseline alongside the corrected 480-run comparison.
+
+The public library version now derives from installed package metadata; the wheel smoke verifies it agrees with the 0.2.0 candidate metadata.

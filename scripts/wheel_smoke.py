@@ -41,6 +41,17 @@ with tempfile.TemporaryDirectory(prefix="memory-wheel-") as temporary:
         }
     )
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    run(
+        [
+            str(python),
+            "-c",
+            "from agent_memory_vault import __version__; "
+            "from importlib.metadata import version; "
+            "assert __version__ == version('agent-memory-vault') == '0.2.0'",
+        ],
+        env=env,
+        cwd=sandbox,
+    )
     cli = venv / "bin/memory-vault"
     before = set(sandbox.rglob("*"))
     preview = json.loads(run([str(cli), "install", "--dry-run"], env=env, cwd=sandbox))
