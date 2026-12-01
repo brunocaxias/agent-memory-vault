@@ -2,7 +2,7 @@
 
 ## Supported baseline
 
-Linux, Python 3.14+, uv, Git, and a persistent virtual environment. systemd is needed only for activating the worker/curator. Node/npx is needed only for separately enabling the existing optional pinned MCP adapter. Routine checks never start services or download the MCP package.
+Linux, Python 3.14+, uv, Git, and a persistent virtual environment. systemd is needed only for activating the worker/curator. Node.js 20+ and npx are required by normal installation, which configures the existing pinned MCP adapter as enabled (non-required). Missing npx fails preflight; installing files does not execute npx. Routine checks never start services or download the MCP package.
 
 ```sh
 git clone https://github.com/brunocaxias/agent-memory-vault.git
@@ -24,9 +24,9 @@ The generated hooks and services explicitly pass the selected config path. Exist
 
 ## Recovery and dry run
 
-`install --dry-run` preflights and returns planned destinations; it does not create a vault, config, journal or Git repository. On real installation, the private journal is under `<state_root>/installer/installation.json`; private uniquely named backups are beside it. Backups can contain sensitive configuration: do not commit, upload or share this directory.
+`install --dry-run` preflights and returns planned destinations; it does not create a vault, config, journal or Git repository. On real installation, the private journal is under `~/.local/state/agent-memory-vault-installer/installation.json` (a canonical user-wide location independent of runtime state overrides); private uniquely named backups are beside it. Backups can contain sensitive configuration: do not commit, upload or share this directory.
 
-Only one installation transaction runs at a time. Failed configuration installation restores original contents/permissions and removes newly created installer configuration files. Interrupted transactions recover on the next install. Recovery refuses changed user files or modified backups rather than overwriting them. Inspect the journal and resolve the indicated conflict privately before retrying.
+Only one installation transaction runs per user at a time, including across different runtime state roots. Planning and interrupted recovery happen under the same lock. Supported ownership, permission bits and extended attributes are preserved; unsupported ownership/ACL combinations fail safely rather than silently changing metadata. Failed configuration installation restores original contents/permissions and removes newly created installer configuration files. Interrupted transactions recover on the next install. Recovery refuses changed user files or modified backups rather than overwriting them. Inspect the journal and resolve the indicated conflict privately before retrying.
 
 Newly initialized vault directories/Git history may remain after failure and are never automatically deleted. Existing vault notes, projections and schema customizations are not rewritten by reinstallation. No service activation is rolled back because the installer never activates a service.
 
@@ -42,3 +42,5 @@ memory-vault evaluate --output /tmp/memory-evaluation-new
 ```
 
 Output directories must not already exist. Demo/evaluation use synthetic records and no real provider credentials. The wheel smoke uses a temporary HOME/XDG/Codex layout and installs locked runtime dependencies. Remote CI must pass before treating the release candidate as verified.
+
+The systemd command serializer escapes dollars for ExecStart; EnvironmentFile paths preserve literal dollars and escape only systemd specifiers. See [systemd command expansion](https://www.freedesktop.org/software/systemd/man/260/systemd.service.html) and [environment file directives](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec).

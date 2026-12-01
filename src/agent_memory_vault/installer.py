@@ -244,16 +244,14 @@ def _systemd_word(value: str) -> str:
     return json.dumps(value.replace("%", "%%").replace("$", "$$"))
 
 
-def install_user_files(
+def _prepare_installation(
     settings: Settings,
     executable_directory: Path,
     *,
     config_path: Path | None = None,
-    dry_run: bool = False,
 ) -> dict[str, object]:
     from .gitops import initialize_vault_repository
     from .seed import initialize_vault
-    from .transaction import apply_files
 
     settings = settings.resolved()
     config_dir = xdg_config_home() / "agent-memory-vault"
@@ -272,6 +270,8 @@ def install_user_files(
             raise ValueError(f"Missing installed executable: {executable}")
     if not shutil.which("git"):
         raise ValueError("Git is required")
+    if not shutil.which("npx"):
+        raise ValueError("Node.js/npx is required for the enabled MCP adapter")
     existing = codex_config.read_text() if codex_config.exists() else ""
     import tomllib
 
@@ -324,7 +324,7 @@ def install_user_files(
         text = (
             "[Unit]\nDescription=Agent Memory Vault\n\n[Service]\n"
             f"Type={kind}\nExecStart={command}\n"
-            f"EnvironmentFile=-{_systemd_word(str(environment))}\n"
+            f"EnvironmentFile=-{json.dumps(str(environment).replace(chr(37), chr(37) * 2))}\n"
             "NoNewPrivileges=true\nPrivateTmp=true\n"
         )
         if kind == "simple":
@@ -383,12 +383,16 @@ def install_user_files(
         and not (settings.vault_root / "00-system/memory-schema.md").is_file()
     ):
         raise ValueError("Refusing to initialize a nonempty unrecognized vault")
-    if settings.vault_root.exists() and (settings.vault_root / ".git").exists():
-        pass
-    else:
+    git_prefix = ["git"]
+    needs_initial_commit = True
+    if (settings.vault_root / ".git").exists():
+        git_prefix += ["-C", str(settings.vault_root)]
+        probe = subprocess.run([*git_prefix, "rev-parse", "--verify", "HEAD"], capture_output=True)
+        needs_initial_commit = probe.returncode != 0
+    if needs_initial_commit:
         for key in ("user.name", "user.email"):
-            result = subprocess.run(["git", "config", "--get", key], capture_output=True)
-            if result.returncode or not result.stdout.strip():
+            identity = subprocess.run([*git_prefix, "config", "--get", key], capture_output=True)
+            if identity.returncode or not identity.stdout.strip():
                 raise ValueError(f"Configure Git {key} before installation")
     result = {
         "app_config": str(app_config),
@@ -404,20 +408,46 @@ def install_user_files(
         "mcp_package": MCPVAULT_PACKAGE,
         "mcp_enabled_tools": list(MCP_READ_ONLY_TOOLS),
     }
+
+    def initialize():
+        if not (settings.vault_root / "00-system/memory-schema.md").exists():
+            initialize_vault(settings)
+        initialize_vault_repository(settings.vault_root)
+
+    return result, files, initialize
+
+
+def install_user_files(settings, executable_directory, *, config_path=None, dry_run=False):
+    from .transaction import apply_files
+
     if dry_run:
+        result, files, _ = _prepare_installation(
+            settings, executable_directory, config_path=config_path
+        )
         return {
             **result,
             "status": "dry_run",
             "recovery_journal": "",
             "planned_files": [str(path) for path in files],
         }
+    result = {}
 
-    def initialize():
-        if not (settings.vault_root / ".git").exists():
-            initialize_vault(settings)
-            initialize_vault_repository(settings.vault_root)
+    def planner():
+        planned, files, initialize = _prepare_installation(
+            settings, executable_directory, config_path=config_path
+        )
+        result.update(planned)
+        return files, initialize
 
-    return {**result, **apply_files(files, settings.state_root / "installer", initialize)}
+    # A user-wide journal/lock is independent of configurable runtime state.
+    transaction = apply_files(
+        None, Path.home() / ".local/state/agent-memory-vault-installer", None, planner=planner
+    )
+    backups = transaction["backups"]
+    result["app_config_backup"] = backups.get(result["app_config"], "")
+    result["codex_config_backup"] = backups.get(str(codex_home() / "config.toml"), "")
+    result["hooks_backup"] = backups.get(result["hooks"], "")
+    return {**result, **transaction}
 
 
 def root_path() -> Path:
